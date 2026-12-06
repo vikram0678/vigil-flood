@@ -1247,6 +1247,274 @@ body.light-theme .basin-select-dropdown option {
 }
 
 /* ==========================================================================
+   SCIENTIFIC METHODOLOGY MODAL — ERGONOMICS + WHITE THEME SUPPORT
+   ========================================================================== */
+.methodology-modal-card {
+  width: 1020px !important;
+  max-width: 95vw !important;
+  padding: 0 !important;
+}
+
+.methodology-modal-card .modal-tabs-nav {
+  padding: 6px 20px 0 !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+
+.methodology-modal-card .modal-tabs-nav::-webkit-scrollbar {
+  display: none !important;
+}
+
+.methodology-modal-card .modal-tab-btn {
+  font-size: 0.78rem !important;
+  padding: 10px 12px !important;
+  border-radius: 8px 8px 0 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.methodology-modal-card .modal-tab-btn.active {
+  background: rgba(56, 189, 248, 0.08) !important;
+}
+
+.methodology-topology-stage {
+  height: min(580px, 66vh);
+  min-height: 420px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.methodology-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(51, 65, 85, 0.7);
+}
+
+.methodology-table-wrap .methodology-table {
+  margin-top: 0 !important;
+}
+
+.methodology-table-wrap .methodology-table th:first-child,
+.methodology-table-wrap .methodology-table td:first-child {
+  border-left: none !important;
+}
+
+.methodology-table-wrap .methodology-table th:last-child,
+.methodology-table-wrap .methodology-table td:last-child {
+  border-right: none !important;
+}
+
+.methodology-table-wrap .methodology-table tr:first-child th {
+  border-top: none !important;
+}
+
+.methodology-table-wrap .methodology-table tr:last-child td {
+  border-bottom: none !important;
+}
+
+@media (max-width: 640px) {
+  .methodology-modal-card .modal-header {
+    padding: 12px 14px !important;
+  }
+
+  .methodology-modal-card .modal-title {
+    font-size: 0.9rem !important;
+    flex-wrap: wrap !important;
+  }
+
+  .methodology-modal-card .modal-body-content {
+    padding: 14px 16px !important;
+  }
+
+  .methodology-modal-card .physics-grid,
+  .methodology-modal-card .usps-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .methodology-topology-stage {
+    height: min(480px, 62vh);
+    min-height: 360px;
+  }
+}
+
+/* Light Theme Backdrop & Complete Methodology Modal Suite */
+body.light-theme .modal-backdrop {
+  background: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+body.light-theme .methodology-modal-card {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+  color: #0f172a !important;
+}
+
+body.light-theme .methodology-modal-card .modal-header {
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+body.light-theme .methodology-modal-card .modal-title {
+  color: #0f172a !important;
+}
+
+body.light-theme .methodology-modal-card .modal-tag {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border: 1px solid #bae6fd !important;
+}
+
+body.light-theme .methodology-modal-card .modal-close-btn {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+body.light-theme .methodology-modal-card .modal-close-btn:hover {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #dc2626 !important;
+}
+
+body.light-theme .methodology-modal-card .modal-tabs-nav {
+  background: #f1f5f9 !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+
+body.light-theme .methodology-modal-card .modal-tab-btn {
+  color: #475569 !important;
+}
+
+body.light-theme .methodology-modal-card .modal-tab-btn:hover {
+  color: #0f172a !important;
+  background: rgba(255, 255, 255, 0.65) !important;
+}
+
+body.light-theme .methodology-modal-card .modal-tab-btn.active {
+  color: #0284c7 !important;
+  border-bottom: 2.5px solid #0284c7 !important;
+  background: #ffffff !important;
+}
+
+body.light-theme .methodology-modal-card .modal-body-content {
+  background: #ffffff !important;
+  color: #1e293b !important;
+}
+
+body.light-theme .methodology-modal-card .tab-section-title {
+  color: #0f172a !important;
+}
+
+body.light-theme .methodology-modal-card .tab-desc {
+  color: #475569 !important;
+}
+
+body.light-theme .methodology-modal-card .methodology-table-wrap {
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+}
+
+body.light-theme .methodology-modal-card .methodology-table th {
+  background: #f1f5f9 !important;
+  color: #0369a1 !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-theme .methodology-modal-card .methodology-table td {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.light-theme .methodology-modal-card .methodology-table td b {
+  color: #0f172a !important;
+}
+
+body.light-theme .methodology-modal-card .methodology-table tr:nth-child(even) td {
+  background: #f8fafc !important;
+}
+
+body.light-theme .methodology-modal-card .methodology-table tr:hover td {
+  background: #f0f9ff !important;
+}
+
+body.light-theme .methodology-modal-card .badge-blue {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border: 1px solid #bae6fd !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  display: inline-block;
+}
+
+body.light-theme .methodology-modal-card .badge-amber {
+  background: #fef3c7 !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  display: inline-block;
+}
+
+body.light-theme .methodology-modal-card .badge-green {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  border: 1px solid #bbf7d0 !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  display: inline-block;
+}
+
+body.light-theme .methodology-modal-card .badge-red {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  border: 1px solid #fecaca !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  display: inline-block;
+}
+
+body.light-theme .methodology-modal-card .physics-card,
+body.light-theme .methodology-modal-card .usp-card,
+body.light-theme .methodology-modal-card .piarc-step-item {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+}
+
+body.light-theme .methodology-modal-card .phase-num,
+body.light-theme .methodology-modal-card .usp-card h4 {
+  color: #0284c7 !important;
+}
+
+body.light-theme .methodology-modal-card .physics-card h4 {
+  color: #0f172a !important;
+}
+
+body.light-theme .methodology-modal-card .physics-card p,
+body.light-theme .methodology-modal-card .usp-card p {
+  color: #475569 !important;
+}
+
+body.light-theme .methodology-modal-card .step-badge {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+body.light-theme .methodology-modal-card .formula-box {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+body.light-theme .methodology-modal-card .formula-box code {
+  color: #0369a1 !important;
+}
+
+/* ==========================================================================
    MOBILE & TABLET RESPONSIVE SYSTEM (<= 1024px)
    Principal UI/UX Human Factors Architecture:
    - Resets rigid desktop grid to clean single-column flex
