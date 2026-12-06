@@ -33,13 +33,13 @@ In mountainous Himalayan terrains, catastrophic flash floods and debris flows st
 
 ## 🎯 The 5 Core Deliverables
 
-| # | Deliverable | What It Answers | Engineering Implementation |
-|---|-------------|----------------|----------------------------|
-| 1 | **WHERE** | 50-meter hyper-local village & ward vulnerability | 30m Copernicus GLO-30 DEM + ISRO Bhuvan Landslide Atlas |
-| 2 | **WHEN** | Dynamic 30–60 minute evacuation countdown | 1D Kinematic Wavefront Routing + wave celerity equations |
-| 3 | **HOW SEVERE** | 4-Tier Risk Matrix (🟢 Low → 🟡 Moderate → 🟠 High → 🔴 Critical) | PyTorch Bi-LSTM + XGBoost/LightGBM (96% confidence) |
-| 4 | **WHY (XAI)** | Game-theoretic explainable AI drivers | Real-time TreeSHAP feature attribution breakdown |
-| 5 | **WHAT TO DO** | Actionable evacuation routing & emergency broadcast | Algorithmic uphill shelter allocation + NDMA CAP-SACHET XML |
+| # | Deliverable          | What It Answers                                                      | Engineering Implementation                                  |
+| - | -------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 1 | **WHERE**      | 50-meter hyper-local village & ward vulnerability                    | 30m Copernicus GLO-30 DEM + ISRO Bhuvan Landslide Atlas     |
+| 2 | **WHEN**       | Dynamic 30–60 minute evacuation countdown                           | 1D Kinematic Wavefront Routing + wave celerity equations    |
+| 3 | **HOW SEVERE** | 4-Tier Risk Matrix (🟢 Low → 🟡 Moderate → 🟠 High → 🔴 Critical) | PyTorch Bi-LSTM + XGBoost/LightGBM (96% confidence)         |
+| 4 | **WHY (XAI)**  | Game-theoretic explainable AI drivers                                | Real-time TreeSHAP feature attribution breakdown            |
+| 5 | **WHAT TO DO** | Actionable evacuation routing & emergency broadcast                  | Algorithmic uphill shelter allocation + NDMA CAP-SACHET XML |
 
 ---
 
@@ -146,6 +146,7 @@ flowchart TD
 ```
 
 ### Architecture Overview
+
 1. **Tier 1 (Ingestion):** Ingests live IMD Doppler radar, 30m DEM terrain, and river IoT streams.
 2. **Tier 2 (Gateway):** FastAPI and Redis normalize telemetry into a 50-meter micro-basin grid.
 3. **Tier 3 (Analytics):** Pairs CWC physics ($Q = CIA$) with XGBoost and TreeSHAP explainability.
@@ -230,16 +231,17 @@ vigil-flood/
 
 Our machine learning models are trained and cross-validated on **280,000+ real hourly records** spanning monsoon periods from 2021 to 2024 across high-risk Himalayan catchments (Beas, Sutlej, Parbati, and Tirthan valleys):
 
-| Metric | Primary Physics-AI Model | Fallback Satellite Model (Sensor Outage) |
-| :--- | :--- | :--- |
-| **Model Type** | PyTorch Bi-LSTM + XGBoost/LightGBM | 11-Feature Satellite & DEM Ensemble |
-| **Area Under ROC (AUC)** | **0.96** | **0.94** |
-| **F1-Score** | **0.92** | **0.89** |
-| **Inference Latency** | **<50 milliseconds** | **<45 milliseconds** |
-| **Model Binary Size** | **<2 Megabytes** | **<1.5 Megabytes** |
-| **Hardware Requirement** | Runs on standard CPU / Edge Gateway | Runs on standard CPU / Edge Gateway |
+| Metric                         | Primary Physics-AI Model            | Fallback Satellite Model (Sensor Outage) |
+| :----------------------------- | :---------------------------------- | :--------------------------------------- |
+| **Model Type**           | PyTorch Bi-LSTM + XGBoost/LightGBM  | 11-Feature Satellite & DEM Ensemble      |
+| **Area Under ROC (AUC)** | **0.96**                      | **0.94**                           |
+| **F1-Score**             | **0.92**                      | **0.89**                           |
+| **Inference Latency**    | **<50 milliseconds**          | **<45 milliseconds**               |
+| **Model Binary Size**    | **<2 Megabytes**              | **<1.5 Megabytes**                 |
+| **Hardware Requirement** | Runs on standard CPU / Edge Gateway | Runs on standard CPU / Edge Gateway      |
 
 ### Pilot Coverage: 26 Mountain Settlements
+
 Validated across 26 high-vulnerability settlements in the Beas and Sutlej River basins of Himachal Pradesh, including **Samej Rampur, Mandi, Kullu, Pandoh, Aut, Thalot, Hanogi, Larji, Banjar, and Dharamshala**.
 
 ---
@@ -247,17 +249,20 @@ Validated across 26 high-vulnerability settlements in the Beas and Sutlej River 
 ## 🚀 Quick Start Guide
 
 ### Prerequisites
+
 - **Python**: 3.10 or higher
 - **Node.js**: v18 or higher
 - **Git**: Latest
 
 ### Step 1: Clone the Repository
+
 ```bash
 git clone https://github.com/vikram0678/vigil-flood.git
 cd vigil-flood
 ```
 
 ### Step 2: Set Up Python Virtual Environment
+
 ```bash
 # Create virtual environment
 python -m venv venv
@@ -273,6 +278,7 @@ source venv/bin/activate
 ```
 
 ### Step 3: Install Dependencies
+
 ```bash
 # Install backend Python packages
 pip install -r requirements.txt
@@ -282,48 +288,53 @@ npm install
 ```
 
 ### Step 4: Configure Environment Variables
+
 ```bash
 cp .env.example .env
 ```
+
 *(All external keys are optional — the platform runs 100% out of the box using cached open scientific datasets!)*
 
 ### Step 5: Launch the Platform
+
 ```bash
 python run.py
 ```
+
 🎉 Open your browser at **`http://localhost:8000`** (or `http://localhost:5173` for the Vite hot-reloading frontend).
 
 ---
 
 ## 🔌 Core API Endpoints
 
-| Method | Endpoint | Description |
-|:---|:---|:---|
-| `GET` | `/api/status` | System health check and sensor connectivity state |
-| `GET` | `/api/villages` | Monitored pilot villages with real-time risk scores |
-| `GET` | `/api/telemetry/{village}` | Live IoT sensor telemetry, stage height, and soil wetness |
-| `GET` | `/api/tactical-dossier/{village}` | Full tactical briefing, demographics, and uphill evacuation plan |
-| `GET` | `/api/cascade/{basin}` | Downstream hydrodynamic river cascade wave propagation |
-| `GET` | `/api/weather/live` | Synchronized IMD Doppler radar & Open-Meteo precipitation |
-| `POST` | `/api/simulate` | Execute Counterfactual "What-If" cloudburst simulations |
-| `WS` | `/ws/telemetry` | Sub-500ms real-time WebSocket telemetry stream |
+| Method   | Endpoint                            | Description                                                      |
+| :------- | :---------------------------------- | :--------------------------------------------------------------- |
+| `GET`  | `/api/status`                     | System health check and sensor connectivity state                |
+| `GET`  | `/api/villages`                   | Monitored pilot villages with real-time risk scores              |
+| `GET`  | `/api/telemetry/{village}`        | Live IoT sensor telemetry, stage height, and soil wetness        |
+| `GET`  | `/api/tactical-dossier/{village}` | Full tactical briefing, demographics, and uphill evacuation plan |
+| `GET`  | `/api/cascade/{basin}`            | Downstream hydrodynamic river cascade wave propagation           |
+| `GET`  | `/api/weather/live`               | Synchronized IMD Doppler radar & Open-Meteo precipitation        |
+| `POST` | `/api/simulate`                   | Execute Counterfactual "What-If" cloudburst simulations          |
+| `WS`   | `/ws/telemetry`                   | Sub-500ms real-time WebSocket telemetry stream                   |
 
 ---
 
 ## 💰 100% Open-Data & Cost Efficiency
 
-| Dimension | Conventional Commercial SCADA | VIGIL-FLOOD Platform |
-|:---|:---|:---|
-| **Software Licensing** | Tens of lakhs INR / year in recurring licenses | **₹0 (100% Free & Open-Access)** |
-| **Data Streams** | Costly proprietary radar & satellite feeds | **ISRO Bhuvan, IMD, Data.gov.in, Copernicus GLO-30** |
-| **Hardware Cost** | ₹2,00,000 – ₹5,00,000 per monitoring station | **<₹3,500 ($42 USD) per Solar ESP32 LoRa Node** |
-| **Power Resilience** | Vulnerable to municipal grid failures | **96-hour solar-recharged battery backup** |
+| Dimension                    | Conventional Commercial SCADA                   | VIGIL-FLOOD Platform                                       |
+| :--------------------------- | :---------------------------------------------- | :--------------------------------------------------------- |
+| **Software Licensing** | Tens of lakhs INR / year in recurring licenses  | **₹0 (100% Free & Open-Access)**                    |
+| **Data Streams**       | Costly proprietary radar & satellite feeds      | **ISRO Bhuvan, IMD, Data.gov.in, Copernicus GLO-30** |
+| **Hardware Cost**      | ₹2,00,000 – ₹5,00,000 per monitoring station | **<₹3,500 ($42 USD) per Solar ESP32 LoRa Node**     |
+| **Power Resilience**   | Vulnerable to municipal grid failures           | **96-hour solar-recharged battery backup**           |
 
 ---
 
 ## 👥 Project Information & Architecture
 
 **VIGIL-FLOOD Project Initiative**
+
 - **Domain:** River Valley Hydrological Early Warning & Disaster Resilience
 - **Target Deployments:** District Disaster Management Authorities (DDMA), State Relief Commissioners & NDRF
 - **Focus Areas:** Himachal Pradesh (Beas), Uttarakhand (Alaknanda), Sikkim (Teesta), Kerala (Wayanad)
