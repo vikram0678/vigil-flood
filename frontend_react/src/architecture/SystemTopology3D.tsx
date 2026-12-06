@@ -165,9 +165,25 @@ const NODES: ArchitectureNode[] = [
   }
 ];
 
+const LIGHT_COLOR_MAP: Record<string, string> = {
+  '#94a3b8': '#475569',
+  '#eab308': '#b45309',
+  '#64748b': '#475569',
+  '#22c55e': '#15803d',
+  '#f97316': '#c2410c',
+  '#ec4899': '#be185d',
+  '#06b6d4': '#0e7490',
+  '#38bdf8': '#0284c7',
+  '#86efac': '#15803d',
+};
+
+const getReadableNodeColor = (hex: string, isLight: boolean): string =>
+  isLight ? (LIGHT_COLOR_MAP[hex.toLowerCase()] || hex) : hex;
+
 export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
   const mountRef = useRef<HTMLDivElement>(null);
-  const { simulation, setSimulationValue } = useFlood();
+  const { simulation, setSimulationValue, theme } = useFlood();
+  const isLight = theme === 'light';
 
   const [selectedNode, setSelectedNode] = useState<ArchitectureNode>(NODES[6]); // Default to AI Engine
   const [cameraView, setCameraView] = useState<'full' | 'ingestion' | 'ai_core' | 'dissemination'>('full');
@@ -196,8 +212,9 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
     // 1. Scene, Camera & WebGL Renderer
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color('#030712');
-    scene.fog = new THREE.FogExp2('#030712', 0.022);
+    const bgHex = isLight ? '#eef4fb' : '#030712';
+    scene.background = new THREE.Color(bgHex);
+    scene.fog = new THREE.FogExp2(bgHex, isLight ? 0.012 : 0.022);
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     cameraRef.current = camera;
@@ -210,11 +227,14 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
     container.appendChild(renderer.domElement);
 
     // 2. Cybernetic Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-    const dirLight1 = new THREE.DirectionalLight(0x38bdf8, 2.0);
+    scene.add(new THREE.AmbientLight(0xffffff, isLight ? 1.25 : 0.8));
+    if (isLight) {
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.7));
+    }
+    const dirLight1 = new THREE.DirectionalLight(0x38bdf8, isLight ? 1.5 : 2.0);
     dirLight1.position.set(10, 20, 15);
     scene.add(dirLight1);
-    const dirLight2 = new THREE.DirectionalLight(0xa855f7, 1.2);
+    const dirLight2 = new THREE.DirectionalLight(0xa855f7, isLight ? 0.9 : 1.2);
     dirLight2.position.set(-15, -10, -10);
     scene.add(dirLight2);
 
@@ -230,10 +250,10 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
       const plateGeo = new THREE.BoxGeometry(p.width, 0.15, 8.5);
       const plateMat = new THREE.MeshStandardMaterial({
         color: p.color,
-        roughness: 0.2,
-        metalness: 0.7,
+        roughness: 0.25,
+        metalness: isLight ? 0.35 : 0.7,
         transparent: true,
-        opacity: 0.14
+        opacity: isLight ? 0.18 : 0.14
       });
       const plate = new THREE.Mesh(plateGeo, plateMat);
       plate.position.set(p.x, -3.8, 0);
@@ -241,15 +261,15 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
 
       // Glowing Neon Perimeter Edges
       const edges = new THREE.EdgesGeometry(plateGeo);
-      const lineMat = new THREE.LineBasicMaterial({ color: p.color, transparent: true, opacity: 0.6 });
+      const lineMat = new THREE.LineBasicMaterial({ color: p.color, transparent: true, opacity: isLight ? 0.75 : 0.6 });
       const wireframe = new THREE.LineSegments(edges, lineMat);
       wireframe.position.copy(plate.position);
       scene.add(wireframe);
 
       // Cybernetic Grid on Top
-      const grid = new THREE.GridHelper(p.width, 8, p.color, 0x1e293b);
+      const grid = new THREE.GridHelper(p.width, 8, p.color, isLight ? 0xcbd5e1 : 0x1e293b);
       grid.position.set(p.x, -3.7, 0);
-      grid.material.opacity = 0.35;
+      grid.material.opacity = isLight ? 0.5 : 0.35;
       grid.material.transparent = true;
       scene.add(grid);
     });
@@ -362,7 +382,7 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
 
       // Label Pedestal Base
       const baseGeo = new THREE.CylinderGeometry(0.4, 0.45, 0.1, 16);
-      const baseMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      const baseMat = new THREE.MeshBasicMaterial({ color: isLight ? 0xcbd5e1 : 0x1e293b });
       const base = new THREE.Mesh(baseGeo, baseMat);
       base.position.set(n.pos[0], -3.6, n.pos[2]);
       scene.add(base);
@@ -372,7 +392,7 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
         new THREE.Vector3(n.pos[0], -3.6, n.pos[2]),
         new THREE.Vector3(...n.pos)
       ]);
-      const stanchion = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.5 }));
+      const stanchion = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: isLight ? 0x94a3b8 : 0x334155, transparent: true, opacity: isLight ? 0.65 : 0.5 }));
       scene.add(stanchion);
     });
 
@@ -421,7 +441,7 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
       const lineMat = new THREE.LineBasicMaterial({
         color: conn.color,
         transparent: true,
-        opacity: conn.isCriticalBranch ? (isRainCritical ? 0.9 : 0.15) : 0.4,
+        opacity: conn.isCriticalBranch ? (isRainCritical ? 0.9 : (isLight ? 0.28 : 0.15)) : (isLight ? 0.65 : 0.4),
         linewidth: conn.isCriticalBranch && isRainCritical ? 2.5 : 1
       });
       const line = new THREE.Line(lineGeo, lineMat);
@@ -527,7 +547,7 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
         container.removeChild(renderer.domElement);
       }
     };
-  }, [autoRotate, isRainCritical]);
+  }, [autoRotate, isRainCritical, isLight]);
 
   // Camera Fly-To Preset Switcher
   const setPresetView = (view: 'full' | 'ingestion' | 'ai_core' | 'dissemination') => {
@@ -562,8 +582,19 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
     }
   };
 
+  const selectedAccent = selectedNode ? getReadableNodeColor(selectedNode.color, isLight) : '#0284c7';
+
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%', minHeight: '620px', background: '#030712', borderRadius: '12px', overflow: 'hidden' }}>
+    <div style={{
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      minHeight: '420px',
+      background: isLight ? '#eef4fb' : '#030712',
+      border: isLight ? '1px solid #cbd5e1' : '1px solid rgba(56, 189, 248, 0.25)',
+      borderRadius: '12px',
+      overflow: 'hidden'
+    }}>
       {/* 3D WebGL Canvas */}
       <div ref={mountRef} style={{ width: '100%', height: '100%', cursor: 'grab' }} />
 
@@ -581,8 +612,8 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
         pointerEvents: 'none'
       }}>
         {/* Title Badge */}
-        <div style={{ pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff', fontFamily: "'Outfit', sans-serif" }}>
+        <div style={{ pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '0.96rem', fontWeight: 800, color: isLight ? '#0f172a' : '#ffffff', fontFamily: "'Outfit', sans-serif" }}>
             ⚡ PROCESS FLOW ARCHITECTURE
           </span>
           <span style={{
@@ -590,24 +621,34 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
             fontWeight: 800,
             padding: '2px 8px',
             borderRadius: '12px',
-            background: isRainCritical ? 'rgba(239, 68, 68, 0.2)' : 'rgba(34, 197, 94, 0.2)',
-            border: `1px solid ${isRainCritical ? '#ef4444' : '#22c55e'}`,
-            color: isRainCritical ? '#ef4444' : '#22c55e'
+            background: isRainCritical
+              ? (isLight ? '#fee2e2' : 'rgba(239, 68, 68, 0.2)')
+              : (isLight ? '#dcfce7' : 'rgba(34, 197, 94, 0.2)'),
+            border: `1px solid ${isRainCritical ? (isLight ? '#fca5a5' : '#ef4444') : (isLight ? '#86efac' : '#22c55e')}`,
+            color: isRainCritical ? (isLight ? '#b91c1c' : '#ef4444') : (isLight ? '#15803d' : '#22c55e')
           }}>
             {isRainCritical ? '🚨 CRITICAL SURGE ACTIVE (>40mm/h)' : '🟢 NORMAL TELEMETRY ROUTE'}
           </span>
         </div>
 
         {/* 3 Pillar Camera Presets & Test Buttons */}
-        <div style={{ pointerEvents: 'auto', display: 'flex', gap: '6px', alignItems: 'center' }}>
+        <div style={{ pointerEvents: 'auto', display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
           {/* Pillar Presets */}
-          <div style={{ display: 'inline-flex', background: 'rgba(15, 23, 42, 0.85)', padding: '2px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.1)' }}>
+          <div style={{
+            display: 'inline-flex',
+            background: isLight ? 'rgba(255, 255, 255, 0.92)' : 'rgba(15, 23, 42, 0.85)',
+            padding: '3px',
+            borderRadius: '8px',
+            border: isLight ? '1px solid #cbd5e1' : '1px solid rgba(255,255,255,0.1)',
+            boxShadow: isLight ? '0 2px 8px rgba(15, 23, 42, 0.08)' : 'none',
+            backdropFilter: 'blur(8px)'
+          }}>
             <button
               onClick={() => setPresetView('full')}
               style={{
-                background: cameraView === 'full' ? '#38bdf8' : 'transparent',
-                color: cameraView === 'full' ? '#0f172a' : '#94a3b8',
-                border: 'none', padding: '4px 9px', borderRadius: '4px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer'
+                background: cameraView === 'full' ? (isLight ? '#0284c7' : '#38bdf8') : 'transparent',
+                color: cameraView === 'full' ? (isLight ? '#ffffff' : '#0f172a') : (isLight ? '#475569' : '#94a3b8'),
+                border: 'none', padding: '4px 9px', borderRadius: '5px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer'
               }}
             >
               Overview
@@ -616,8 +657,8 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
               onClick={() => setPresetView('ingestion')}
               style={{
                 background: cameraView === 'ingestion' ? '#0284c7' : 'transparent',
-                color: cameraView === 'ingestion' ? '#ffffff' : '#94a3b8',
-                border: 'none', padding: '4px 9px', borderRadius: '4px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer'
+                color: cameraView === 'ingestion' ? '#ffffff' : (isLight ? '#475569' : '#94a3b8'),
+                border: 'none', padding: '4px 9px', borderRadius: '5px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer'
               }}
             >
               1. Ingestion
@@ -626,8 +667,8 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
               onClick={() => setPresetView('ai_core')}
               style={{
                 background: cameraView === 'ai_core' ? '#9333ea' : 'transparent',
-                color: cameraView === 'ai_core' ? '#ffffff' : '#94a3b8',
-                border: 'none', padding: '4px 9px', borderRadius: '4px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer'
+                color: cameraView === 'ai_core' ? '#ffffff' : (isLight ? '#475569' : '#94a3b8'),
+                border: 'none', padding: '4px 9px', borderRadius: '5px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer'
               }}
             >
               2. AI Core
@@ -636,8 +677,8 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
               onClick={() => setPresetView('dissemination')}
               style={{
                 background: cameraView === 'dissemination' ? '#d97706' : 'transparent',
-                color: cameraView === 'dissemination' ? '#ffffff' : '#94a3b8',
-                border: 'none', padding: '4px 9px', borderRadius: '4px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer'
+                color: cameraView === 'dissemination' ? '#ffffff' : (isLight ? '#475569' : '#94a3b8'),
+                border: 'none', padding: '4px 9px', borderRadius: '5px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer'
               }}
             >
               3. Dissemination
@@ -651,11 +692,14 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
               padding: '5px 12px',
               fontSize: '0.72rem',
               fontWeight: 800,
-              borderRadius: '6px',
-              background: isRainCritical ? 'rgba(239, 68, 68, 0.25)' : 'rgba(56, 189, 248, 0.15)',
-              border: `1px solid ${isRainCritical ? '#ef4444' : '#38bdf8'}`,
-              color: isRainCritical ? '#f87171' : '#38bdf8',
-              cursor: 'pointer'
+              borderRadius: '8px',
+              background: isRainCritical
+                ? (isLight ? '#fee2e2' : 'rgba(239, 68, 68, 0.25)')
+                : (isLight ? '#e0f2fe' : 'rgba(56, 189, 248, 0.15)'),
+              border: `1px solid ${isRainCritical ? (isLight ? '#ef4444' : '#ef4444') : (isLight ? '#0284c7' : '#38bdf8')}`,
+              color: isRainCritical ? (isLight ? '#dc2626' : '#f87171') : (isLight ? '#0369a1' : '#38bdf8'),
+              cursor: 'pointer',
+              boxShadow: isLight ? '0 2px 6px rgba(15, 23, 42, 0.06)' : 'none'
             }}
           >
             {isRainCritical ? '🌱 Reset to Normal' : '⚡ Inject Cloudburst (>40mm/h)'}
@@ -665,9 +709,9 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
             <button
               onClick={onClose}
               style={{
-                background: 'rgba(30, 41, 59, 0.8)',
-                border: '1px solid rgba(255, 255, 255, 0.2)',
-                color: '#94a3b8',
+                background: isLight ? '#ffffff' : 'rgba(30, 41, 59, 0.8)',
+                border: isLight ? '1px solid #cbd5e1' : '1px solid rgba(255, 255, 255, 0.2)',
+                color: isLight ? '#475569' : '#94a3b8',
                 borderRadius: '6px',
                 padding: '5px 10px',
                 cursor: 'pointer',
@@ -685,22 +729,25 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
         <div style={{
           position: 'absolute',
           bottom: '48px',
-          right: '18px',
+          right: '16px',
           width: '330px',
-          background: 'rgba(15, 23, 42, 0.90)',
+          maxWidth: 'calc(100% - 32px)',
+          background: isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(15, 23, 42, 0.90)',
           backdropFilter: 'blur(16px)',
-          border: `1px solid ${selectedNode.color}77`,
+          border: isLight ? `1px solid #cbd5e1` : `1px solid ${selectedNode.color}77`,
           borderRadius: '10px',
           padding: '14px',
-          boxShadow: `0 12px 30px rgba(0, 0, 0, 0.8), 0 0 15px ${selectedNode.color}22`,
+          boxShadow: isLight
+            ? '0 12px 30px rgba(15, 23, 42, 0.12)'
+            : `0 12px 30px rgba(0, 0, 0, 0.8), 0 0 15px ${selectedNode.color}22`,
           pointerEvents: 'auto'
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '6px' }}>
             <div>
-              <div style={{ fontSize: '0.66rem', fontWeight: 800, color: selectedNode.color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <div style={{ fontSize: '0.66rem', fontWeight: 800, color: selectedAccent, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 {selectedNode.part.replace('_', ' ').toUpperCase()} COMPONENT
               </div>
-              <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#ffffff', marginTop: '1px' }}>
+              <div style={{ fontSize: '0.94rem', fontWeight: 800, color: isLight ? '#0f172a' : '#ffffff', marginTop: '1px' }}>
                 {selectedNode.name}
               </div>
             </div>
@@ -709,26 +756,27 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
               fontWeight: 800,
               padding: '2px 6px',
               borderRadius: '4px',
-              background: `${selectedNode.color}22`,
-              border: `1px solid ${selectedNode.color}55`,
-              color: selectedNode.color
+              background: isLight ? `${selectedAccent}15` : `${selectedNode.color}22`,
+              border: `1px solid ${selectedAccent}55`,
+              color: selectedAccent,
+              whiteSpace: 'nowrap'
             }}>
               {selectedNode.badge}
             </span>
           </div>
 
-          <div style={{ fontSize: '0.74rem', color: '#38bdf8', fontWeight: 600, marginBottom: '6px' }}>
+          <div style={{ fontSize: '0.74rem', color: isLight ? '#0284c7' : '#38bdf8', fontWeight: 600, marginBottom: '6px' }}>
             📌 {selectedNode.role}
           </div>
 
-          <p style={{ fontSize: '0.74rem', color: '#cbd5e1', lineHeight: '1.4', margin: '0 0 10px 0' }}>
+          <p style={{ fontSize: '0.74rem', color: isLight ? '#334155' : '#cbd5e1', lineHeight: '1.4', margin: '0 0 10px 0' }}>
             {selectedNode.details}
           </p>
 
           {/* Dynamic Telemetry Status inside HUD */}
           <div style={{
-            background: 'rgba(0, 0, 0, 0.35)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            background: isLight ? '#f8fafc' : 'rgba(0, 0, 0, 0.35)',
+            border: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255, 255, 255, 0.08)',
             borderRadius: '6px',
             padding: '8px',
             display: 'grid',
@@ -736,14 +784,14 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
             gap: '6px'
           }}>
             <div>
-              <div style={{ fontSize: '0.6rem', color: '#64748b', fontWeight: 700 }}>RAINFALL METRIC</div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: isRainCritical ? '#ef4444' : '#38bdf8' }}>
+              <div style={{ fontSize: '0.6rem', color: isLight ? '#475569' : '#64748b', fontWeight: 700 }}>RAINFALL METRIC</div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: isRainCritical ? (isLight ? '#dc2626' : '#ef4444') : (isLight ? '#0284c7' : '#38bdf8') }}>
                 {currentRainVal.toFixed(1)} mm/h
               </div>
             </div>
             <div>
-              <div style={{ fontSize: '0.6rem', color: '#64748b', fontWeight: 700 }}>FILTER ROUTE</div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: isRainCritical ? '#ef4444' : '#22c55e' }}>
+              <div style={{ fontSize: '0.6rem', color: isLight ? '#475569' : '#64748b', fontWeight: 700 }}>FILTER ROUTE</div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: isRainCritical ? (isLight ? '#dc2626' : '#ef4444') : (isLight ? '#15803d' : '#22c55e') }}>
                 {isRainCritical ? 'CRITICAL (>40)' : 'NORMAL RANGE'}
               </div>
             </div>
@@ -758,20 +806,20 @@ export const SystemTopology3D: React.FC<{ onClose?: () => void }> = ({ onClose }
         left: '0',
         right: '0',
         height: '36px',
-        background: 'rgba(2, 6, 23, 0.95)',
-        borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+        background: isLight ? 'rgba(255, 255, 255, 0.94)' : 'rgba(2, 6, 23, 0.95)',
+        borderTop: isLight ? '1px solid #cbd5e1' : '1px solid rgba(255, 255, 255, 0.1)',
         display: 'flex',
         alignItems: 'center',
         padding: '0 16px',
         fontSize: '0.72rem',
-        color: '#94a3b8',
+        color: isLight ? '#475569' : '#94a3b8',
         fontFamily: "'Courier New', monospace",
         gap: '12px',
         overflow: 'hidden',
         whiteSpace: 'nowrap'
       }}>
-        <span style={{ color: '#22c55e', fontWeight: 800 }}>● LIVE EVENT STREAM:</span>
-        <span style={{ color: '#e2e8f0' }}>
+        <span style={{ color: isLight ? '#15803d' : '#22c55e', fontWeight: 800 }}>● LIVE EVENT STREAM:</span>
+        <span style={{ color: isLight ? '#0f172a' : '#e2e8f0' }}>
           {isRainCritical
             ? `[!] THRESHOLD BREACH: Rain ${currentRainVal.toFixed(1)} mm/h > 40 mm/h ➔ Fast-track CRITICAL bypass activated ➔ GBDT+LSTM dispatched ➔ CAP Broadcast Alerting active`
             : `[✓] INGESTION: GPM Sat + IMD Doppler (${currentRainVal.toFixed(1)} mm/h) ➔ Filter status: NOMINAL ➔ Feature Matrix assembled ➔ Inference latency 34ms`
