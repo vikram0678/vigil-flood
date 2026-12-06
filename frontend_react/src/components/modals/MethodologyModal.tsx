@@ -13,54 +13,63 @@ export const MethodologyModal: React.FC = () => {
 
   return (
     <div className="modal-backdrop active" onClick={() => setMethodologyOpen(false)}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-card methodology-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-title">
-            <span>🔬 VIGIL-FLOOD — Scientific Methodology & Dual-Hazard AI Architecture</span>
+            <span>🔬 VIGIL-FLOOD — Scientific Methodology &amp; Dual-Hazard AI Architecture</span>
             <span className="modal-tag">MHA / NDRF</span>
           </div>
-          <button className="modal-close-btn" onClick={() => setMethodologyOpen(false)}>&times;</button>
+          <button className="modal-close-btn" onClick={() => setMethodologyOpen(false)} aria-label="Close methodology modal">&times;</button>
         </div>
 
-        <div className="modal-tabs-nav">
+        <div className="modal-tabs-nav" role="tablist" aria-label="Methodology Sections">
           <button
+            role="tab"
+            aria-selected={activeTab === 'topology'}
             className={`modal-tab-btn ${activeTab === 'topology' ? 'active' : ''}`}
             onClick={() => setActiveTab('topology')}
-            style={{ color: '#38bdf8', fontWeight: 800 }}
           >
             🌐 3D Process Flow Architecture
           </button>
 
           <button
+            role="tab"
+            aria-selected={activeTab === 'sources'}
             className={`modal-tab-btn ${activeTab === 'sources' ? 'active' : ''}`}
             onClick={() => setActiveTab('sources')}
           >
             🛰️ Multi-Source Ingestion
           </button>
           <button
+            role="tab"
+            aria-selected={activeTab === 'physics'}
             className={`modal-tab-btn ${activeTab === 'physics' ? 'active' : ''}`}
             onClick={() => setActiveTab('physics')}
           >
             ⚡ Physics + AI Fusion
           </button>
           <button
+            role="tab"
+            aria-selected={activeTab === 'fallback'}
             className={`modal-tab-btn ${activeTab === 'fallback' ? 'active' : ''}`}
             onClick={() => setActiveTab('fallback')}
           >
             📡 Sensor Outage Fallback
           </button>
           <button
+            role="tab"
+            aria-selected={activeTab === 'xai'}
             className={`modal-tab-btn ${activeTab === 'xai' ? 'active' : ''}`}
             onClick={() => setActiveTab('xai')}
           >
-            🧠 XAI & Verification
+            🧠 XAI &amp; Verification
           </button>
         </div>
 
         <div className="modal-body-content">
 
           {activeTab === 'topology' && (
-            <div style={{ height: '620px', width: '100%', marginTop: '4px' }}>
+            <div className="methodology-topology-stage">
               <SystemTopology3D />
             </div>
           )}
@@ -72,7 +81,8 @@ export const MethodologyModal: React.FC = () => {
                 VIGIL-FLOOD resolves the severe lack of high-altitude mountain sensors by synthesizing real-time satellite telemetry, numerical weather predictions, and IoT ground nodes into a unified spatial tensor.
               </div>
 
-              <table className="methodology-table">
+              <div className="methodology-table-wrap">
+                <table className="methodology-table">
                 <thead>
                   <tr>
                     <th>Data Stream</th>
@@ -108,6 +118,7 @@ export const MethodologyModal: React.FC = () => {
                   </tr>
                 </tbody>
               </table>
+              </div>
             </div>
           )}
 
